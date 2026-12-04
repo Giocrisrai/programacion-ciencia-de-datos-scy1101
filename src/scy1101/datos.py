@@ -18,6 +18,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
+from scy1101._texto import como_texto
 from scy1101.rutas import DATOS_ABIERTOS
 
 SEMILLA = 2027
@@ -285,10 +286,14 @@ def ensuciar(ventas: pd.DataFrame, semilla: int = SEMILLA) -> tuple[pd.DataFrame
     registro["precio_negativo"] = len(idx_precio_neg)
 
     # Fechas: ISO salvo un 3 % en dd/mm/aaaa.
-    texto_fecha = sucia["fecha"].dt.strftime("%Y-%m-%d")
+    # Se arma en un arreglo de objetos: en pandas 2.2 (Colab) asignar por posición sobre
+    # una Serie de dtype str con pyarrow falla con "assignment destination is read-only".
+    texto_fecha = sucia["fecha"].dt.strftime("%Y-%m-%d").to_numpy(dtype=object, copy=True)
     idx_fecha = _elegir(0.03, np.arange(n))
-    texto_fecha.iloc[idx_fecha] = sucia["fecha"].iloc[idx_fecha].dt.strftime("%d/%m/%Y")
-    sucia["fecha"] = texto_fecha.astype("str")
+    texto_fecha[idx_fecha] = (
+        sucia["fecha"].iloc[idx_fecha].dt.strftime("%d/%m/%Y").to_numpy(dtype=object)
+    )
+    sucia["fecha"] = como_texto(pd.Series(texto_fecha, index=sucia.index))
     registro["fecha_ddmmyyyy"] = len(idx_fecha)
 
     # Texto inconsistente en medio de pago.
@@ -301,7 +306,7 @@ def ensuciar(ventas: pd.DataFrame, semilla: int = SEMILLA) -> tuple[pd.DataFrame
     sucia["medio_pago"] = [
         variantes[m][rng.integers(len(variantes[m]))] for m in sucia["medio_pago"].to_numpy()
     ]
-    sucia["medio_pago"] = sucia["medio_pago"].astype("str")
+    sucia["medio_pago"] = como_texto(sucia["medio_pago"])
 
     # Duplicados exactos al final (doble carga), luego se barajan.
     idx_dup = _elegir(0.015, np.arange(n))

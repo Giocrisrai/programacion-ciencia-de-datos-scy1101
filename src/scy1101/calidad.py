@@ -11,6 +11,8 @@ import unicodedata
 import numpy as np
 import pandas as pd
 
+from scy1101._texto import como_texto
+
 
 def informe_calidad(datos: pd.DataFrame) -> pd.DataFrame:
     """Resumen por columna: tipo, nulos, porcentaje de nulos y valores distintos.
@@ -69,8 +71,8 @@ def normalizar_texto(serie: pd.Series) -> pd.Series:
         descompuesto = unicodedata.normalize("NFKD", texto)
         return "".join(c for c in descompuesto if not unicodedata.combining(c))
 
-    limpia = serie.astype("str").str.strip().str.lower()
-    return limpia.map(_sin_tildes, na_action="ignore").astype("str")
+    limpia = como_texto(serie).str.strip().str.lower()
+    return como_texto(limpia.map(_sin_tildes, na_action="ignore"))
 
 
 def parsear_fechas_mixtas(serie: pd.Series) -> pd.Series:

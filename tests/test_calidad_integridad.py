@@ -87,3 +87,11 @@ def test_esquemas_pinguinos_y_clima():
 
     esquemas.ESQUEMA_PINGUINOS.validate(datos.cargar_pinguinos())
     esquemas.ESQUEMA_CLIMA.validate(clima_2025_sin_red())
+
+
+def test_como_texto_conserva_faltantes():
+    from scy1101._texto import como_texto
+
+    resultado = como_texto(pd.Series(["a", None, float("nan")], dtype=object))
+    assert resultado.iloc[0] == "a"
+    assert resultado.iloc[1:].isna().all()
