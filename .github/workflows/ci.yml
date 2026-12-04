@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SCY1101_SIN_RED: "1"   # los tests no usan la red: la API de clima se lee de datos/fixtures/
+  OMP_NUM_THREADS: "2"
+
+jobs:
+  curso:
+    name: Paquete y tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+
+      # setup-uv no publica etiquetas flotantes ("v10") desde v8: versión completa.
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Python del repo y dependencias exactas del lock
+        run: |
+          uv python install
+          uv sync --locked
+
+      - name: Lint y formato
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: Tests
+        run: uv run pytest
+
+      - name: Los notebooks son JSON válido
+        run: |
+          uv run python -c "
+          import json, pathlib
+          for nb in sorted(pathlib.Path('notebooks').glob('*.ipynb')):
+              json.loads(nb.read_text(encoding='utf-8'))
+          print('ok')
+          "
+
+  plantilla:
+    name: Plantilla del proyecto (por sí sola)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: proyecto
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run pytest
+
+  imagenes:
+    name: Imágenes Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Imagen de la API del curso
+        run: docker build -f docker/Dockerfile -t scy1101-api:ci .
+      - name: Imagen de la plantilla del proyecto
+        run: docker build -t proyecto-ds:ci proyecto

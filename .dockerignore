@@ -1,0 +1,18 @@
+# Lo que no entra al contexto de build: más rápido y sin filtrar secretos.
+.git
+.github
+.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+**/.ipynb_checkpoints
+.env
+.env.*
+salidas
+notebooks
+herramientas
+tests
+docs
+proyecto
+*.db
+.DS_Store

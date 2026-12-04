@@ -1,0 +1,48 @@
+# Dos servicios desde la misma imagen: la API del modelo y el dashboard.
+#
+#   docker compose -f docker/compose.yaml up --build
+#   API:       http://localhost:8000/docs
+#   Dashboard: http://localhost:8501
+#
+# Variables: se leen de un archivo .env junto a este (no versionado; ver .env.example en
+# la raíz). Si no existe, se usan los valores por defecto después de ":-".
+name: scy1101
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: scy1101-app:local
+    ports:
+      - "${API_PUERTO:-8000}:8000"
+    environment:
+      SCY1101_MODELO: /app/salidas/modelo_pinguinos.joblib
+    volumes:
+      - modelos:/app/salidas   # el modelo entrenado sobrevive a reinicios del contenedor
+    restart: unless-stopped
+
+  dashboard:
+    image: scy1101-app:local
+    command:
+      - streamlit
+      - run
+      - apps/dashboard_streamlit.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.headless=true
+    ports:
+      - "${DASHBOARD_PUERTO:-8501}:8501"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  modelos:

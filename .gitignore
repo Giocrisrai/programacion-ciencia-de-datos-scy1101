@@ -1,0 +1,22 @@
+# Python y entorno
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Salidas de trabajo de los notebooks (bases SQLite, parquet, modelos, cachés de API)
+salidas/
+notebooks/salidas/
+proyecto/salidas/
+proyecto/modelos/*.joblib
+*.db
+
+# Secretos: nunca versionar
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store

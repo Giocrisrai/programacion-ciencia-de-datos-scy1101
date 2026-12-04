@@ -1,0 +1,26 @@
+{
+  "abiertos/bank_marketing.csv": {
+    "sha256": "dc8d576e9bda0f41ee891251bd84bab9a39ce576cba715aac08adc2374a01fde",
+    "bytes": 461474
+  },
+  "abiertos/bicicletas_dia.csv": {
+    "sha256": "a6bcf826782d3c0fbfdcbeead17cd0884185a0dafe8ff10cd48a874ee7ba18be",
+    "bytes": 57569
+  },
+  "abiertos/pinguinos.csv": {
+    "sha256": "f204db2c753b0937caac3cb35258562c14f073e4bbc76be24b4c51ce22767a93",
+    "bytes": 15241
+  },
+  "fixtures/open_meteo/concepcion_2025.json": {
+    "sha256": "7639b6fe36deb03712ebc78760d58c972ab21003549341aebb38a012e393a807",
+    "bytes": 10022
+  },
+  "fixtures/open_meteo/santiago_2025.json": {
+    "sha256": "0b137a07ed3b350f004e918a77d59031ed493109ae0456307f91d39dcc71e59b",
+    "bytes": 10069
+  },
+  "fixtures/open_meteo/valparaiso_2025.json": {
+    "sha256": "9b1ff83d4d2544a022d58442e7f8333313b56f19cfc7b06ec06ff7dac38723a3",
+    "bytes": 10125
+  }
+}

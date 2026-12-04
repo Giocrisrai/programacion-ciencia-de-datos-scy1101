@@ -1,0 +1,9 @@
+__pycache__/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+salidas/
+modelos/*.joblib
+datos/cache/
+.env

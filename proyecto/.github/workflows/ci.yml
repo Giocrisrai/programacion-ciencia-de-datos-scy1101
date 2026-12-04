@@ -1,0 +1,31 @@
+# CI del proyecto: cada push y cada pull request a main pasa por ruff y pytest.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  calidad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v10.4.2  # desde v8 no hay etiqueta flotante "v10"
+        with:
+          enable-cache: true
+      - name: Entorno exacto del lock
+        run: uv sync --locked
+      - name: Estilo y errores (ruff)
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Tests
+        run: uv run pytest
+      - name: La imagen Docker construye
+        run: docker build -t proyecto-ds:ci .

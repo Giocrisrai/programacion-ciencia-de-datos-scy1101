@@ -1,0 +1,91 @@
+[project]
+name = "scy1101-programacion-ciencia-datos"
+version = "2027.1.0"
+description = "Material de SCY1101 Programación para la Ciencia de Datos — Duoc UC, semestre 2027-1"
+readme = "README.md"
+requires-python = ">=3.11.5"
+license = "CC-BY-NC-SA-4.0 AND MIT"
+license-files = ["LICENSE", "LICENSE-CODE"]
+authors = [{ name = "Giocrisrai Godoy Bonillo", email = "gi.godoy@profesor.duoc.cl" }]
+
+# Mínimos = versiones vigentes al preparar el semestre (dic-2026). numpy y scipy
+# quedan un escalón atrás porque sus últimas versiones exigen Python 3.12 y el
+# curso admite 3.11.5+ (lo que traen algunos laboratorios).
+dependencies = [
+    # EA1 · manipulación de datos
+    "pandas>=3.1",
+    "numpy>=2.3",
+    "scipy>=1.16",
+    "pyarrow>=26.0",
+    "polars>=2.2",
+    "duckdb>=2.0",
+    "pandera>=0.36",
+    # EA2 · modelos
+    "scikit-learn>=1.9",
+    "optuna>=5.1",
+    # Visualización
+    "matplotlib>=3.11",
+    "seaborn>=0.13.2",
+    "plotly>=7.2",
+    # EA3 · integración, dashboards y despliegue
+    "sqlalchemy>=2.1",
+    "httpx>=0.29",
+    "pydantic>=2.14",
+    "streamlit>=1.68",
+    "dash>=4.5",
+    "fastapi>=0.165",
+    "uvicorn>=0.55",
+    # TestClient de FastAPI/Starlette usa httpx2 desde Starlette 1.x
+    "httpx2>=2.17",
+]
+
+[dependency-groups]
+# Herramientas de trabajo, no de la asignatura. `uv sync` las instala por defecto.
+dev = [
+    "pytest>=9.2",
+    "ruff>=0.17",
+    "jupyterlab>=4.6",
+    "nbconvert>=7.17",
+    "nbclient>=0.11",
+    "ipykernel>=7.4",
+]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+# El repositorio es material docente, pero `src/scy1101` es un paquete real:
+# `uv sync` lo instala en modo editable para que notebooks, apps y tests lo importen.
+package = true
+# El lock queda acotado a Python 3.11.5+ por `requires-python`. No se agrega
+# `environments = ["python_full_version >= '3.11.5'"]`: al ser idéntico a requires-python,
+# uv 0.13 lo simplifica y luego `uv lock --check` / `uv sync --locked` fallan siempre
+# con "Supported environments changed" (medido con uv 0.13.7 y 0.13.12, 2026-12-03).
+
+[tool.uv.build-backend]
+module-name = "scy1101"
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "proyecto/tests"]
+pythonpath = ["proyecto/src", "apps"]
+addopts = "-q"
+filterwarnings = [
+    "error::FutureWarning",
+    "error::pandas.errors.Pandas4Warning",
+    "error::pandas.errors.ChainedAssignmentError",
+    # pandera intenta convertir fechas dd/mm/aaaa de la tabla sucia: es justo lo que se prueba.
+    "ignore:Parsing dates in:UserWarning",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+# extend-exclude (no exclude): conserva los excluidos por defecto (.venv, etc.) aunque el
+# árbol no sea un repositorio git (por ejemplo, la exportación pública recién generada).
+extend-exclude = ["notebooks"]  # los .ipynb son artefactos generados
+
+[tool.ruff.lint]
+# E501 queda fuera: las tablas Markdown dentro de los módulos `contenido_*.py`
+# no se pueden partir sin romper cómo se ven en el notebook.
+select = ["E4", "E7", "E9", "F", "I", "W", "UP", "B"]
