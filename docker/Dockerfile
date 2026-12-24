@@ -2,7 +2,7 @@
 # Imagen del curso: API del modelo (FastAPI) y, con otro comando, el dashboard (Streamlit).
 #
 #   docker build -f docker/Dockerfile -t scy1101-app .
-#   docker run --rm -p 8000:8000 scy1101-app
+#   docker run --rm -p 127.0.0.1:8000:8000 scy1101-app
 #
 # Dos etapas: "construccion" tiene uv y resuelve dependencias; "ejecucion" solo copia el
 # entorno ya armado. La imagen final no trae uv, ni cachés, ni herramientas de compilación.

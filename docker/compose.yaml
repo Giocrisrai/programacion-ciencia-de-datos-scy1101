@@ -15,7 +15,8 @@ services:
       dockerfile: docker/Dockerfile
     image: scy1101-app:local
     ports:
-      - "${API_PUERTO:-8000}:8000"
+      # 127.0.0.1: solo este equipo; sin eso Docker lo abre a toda la red local
+      - "127.0.0.1:${API_PUERTO:-8000}:8000"
     environment:
       SCY1101_MODELO: /app/salidas/modelo_pinguinos.joblib
     volumes:
@@ -32,7 +33,7 @@ services:
       - --server.port=8501
       - --server.headless=true
     ports:
-      - "${DASHBOARD_PUERTO:-8501}:8501"
+      - "127.0.0.1:${DASHBOARD_PUERTO:-8501}:8501"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4)"]
       interval: 30s

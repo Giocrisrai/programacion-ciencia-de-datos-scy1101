@@ -74,6 +74,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Los puertos se publican solo en este equipo (127.0.0.1)
+        run: |
+          for f in docker/compose.yaml proyecto/compose.yaml; do
+            docker compose -f "$f" --profile '*' config --format json |
+              jq -e '[.services[].ports[]? | select(.host_ip != "127.0.0.1")] == []' > /dev/null ||
+              { echo "::error::$f abre un puerto a toda la red"; exit 1; }
+          done
       - name: Imagen de la API del curso
         run: docker build -f docker/Dockerfile -t scy1101-api:ci .
       - name: Imagen de la plantilla del proyecto

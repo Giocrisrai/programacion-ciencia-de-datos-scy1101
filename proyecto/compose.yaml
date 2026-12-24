@@ -4,7 +4,8 @@ services:
     build: .
     image: proyecto-ds:local
     ports:
-      - "${PUERTO_API:-8000}:8000"
+      # 127.0.0.1: solo este equipo; sin eso Docker lo abre a toda la red local
+      - "127.0.0.1:${PUERTO_API:-8000}:8000"
     env_file:
       - path: .env
         required: false
@@ -18,7 +19,7 @@ services:
     command: ["streamlit", "run", "src/proyecto_ds/dashboard.py",
               "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
     ports:
-      - "${PUERTO_DASHBOARD:-8501}:8501"
+      - "127.0.0.1:${PUERTO_DASHBOARD:-8501}:8501"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4)"]
       interval: 30s
