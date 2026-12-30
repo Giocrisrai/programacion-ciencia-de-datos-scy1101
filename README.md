@@ -1,6 +1,8 @@
 # SCY1101 · Programación para la Ciencia de Datos
 
 > **English summary.** Material for the Programming for Data Science course (SCY1101) at Duoc UC: 15 weekly notebooks with self-checking exercises, a tested Python package, sample Streamlit and Dash dashboards, and a FastAPI service packaged with Docker. Runs in Google Colab or locally with uv. The rest of this document is in Spanish.
+>
+> **[Watch the explainer video](https://giocrisrai.github.io/programacion-ciencia-de-datos-scy1101/)** (2 minutes, in English, no sound): bad data caught by a contract, and the course dashboard and API recorded while they run.
 
 Material del curso **SCY1101 Programación para la Ciencia de Datos** (Duoc UC, Ingeniería
 en Informática mención Ciencia de Datos, 5.º semestre), semestre **2027-1**.
@@ -134,7 +136,8 @@ Se pueden usar, con condiciones: [`docs/uso_ia.md`](docs/uso_ia.md).
 ├── proyecto/      plantilla del proyecto semestral
 ├── datos/         datos abiertos + fixtures de la API + MANIFEST.json
 ├── docs/          planificación y política de uso de IA
-└── tests/         pytest del paquete, las apps y los datos
+├── tests/         pytest del paquete, las apps y los datos
+└── video/         genera el video explicativo (en inglés) con las apps reales
 ```
 
 ## Licencias

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Explainer video</title>
+<style>
+  :root { --bg:#0b1220; --panel:#111a2e; --line:#24304a; --text:#e6ebf5; --dim:#9aa7c0; --accent:#38bdf8; --bad:#f87171; --good:#4ade80; --warm:#f59e0b; }
+  * { box-sizing:border-box; margin:0; }
+  body { width:1920px; height:1080px; overflow:hidden; background:var(--bg); color:var(--text); font-family:Inter,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .scene { position:absolute; inset:0; padding:100px 130px 170px; display:flex; flex-direction:column; justify-content:center; gap:44px; opacity:0; }
+  h1 { font-size:124px; letter-spacing:-.03em; line-height:1.05; text-wrap:balance; }
+  h2 { font-size:64px; letter-spacing:-.02em; line-height:1.15; text-wrap:balance; }
+  .lead { font-size:44px; line-height:1.4; color:var(--dim); max-width:1500px; white-space:pre-line; text-wrap:balance; }
+  .caption { position:absolute; left:130px; right:130px; bottom:70px; font-size:34px; line-height:1.35; color:var(--dim); text-wrap:pretty; }
+  .flow { display:flex; align-items:stretch; gap:20px; }
+  .flow > div { flex:1; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:36px 28px; }
+  .flow b { display:block; font-size:34px; margin-bottom:14px; } .flow span { font-size:27px; line-height:1.4; color:var(--dim); }
+  .flow i { align-self:center; font-style:normal; font-size:40px; color:var(--accent); }
+  .rows { display:grid; gap:18px; }
+  .rows > div { display:grid; grid-template-columns:260px 1fr; align-items:center; gap:28px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:26px 32px; font-size:34px; }
+  .rows b { color:var(--accent); }
+  .term { background:#070c17; border:1px solid var(--line); border-radius:18px; padding:36px 40px; font:26px/1.6 "JetBrains Mono",ui-monospace,Menlo,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .term .cmd { color:#fff; } .term .cmd::before { content:"$ "; color:var(--accent); } .term .out { color:#c3cde0; }
+  .cols { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:32px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:28px 30px; }
+  .card h3 { font-size:36px; } .card small { display:block; font-size:27px; color:var(--dim); margin:4px 0 18px; }
+  .card div { display:flex; justify-content:space-between; font-size:30px; line-height:54px; } .card div span { color:var(--dim); }
+  .mono { font-family:"JetBrains Mono",ui-monospace,Menlo,monospace; } .wrong { color:#fff; background:#7f1d1d; border-radius:6px; box-shadow:0 0 0 6px #7f1d1d; } .same { color:var(--text); }
+  .sheet { display:grid; grid-template-columns:repeat(5,auto) 470px; gap:0 44px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:26px 36px; font-size:31px; line-height:72px; white-space:nowrap; }
+  .sheet b { color:var(--dim); font-weight:500; font-size:27px; } .sheet span { justify-self:start; line-height:1.2; } .sheet em { font-style:normal; font-weight:600; font-size:29px; }
+  .print p { font-size:33px; line-height:1.4; color:var(--dim); margin-top:14px; } .print .big-print { font-size:41px; letter-spacing:0; } .scene:has(.print) { gap:28px; }
+  .join { display:grid; grid-template-columns:1fr 60px 1.15fr 60px 1fr; align-items:start; } .join i { font-style:normal; font-size:60px; text-align:center; color:var(--accent); align-self:center; }
+  .join .card div { font-size:34px; line-height:62px; } .join .card div.wrong { box-shadow:0 0 0 0 #000; padding:0 12px; margin:0 -12px; } .join .wrong span { color:#fff; } .join .card h3 { margin-bottom:14px; white-space:nowrap; } .join .card .total { border-top:2px solid var(--line); margin-top:10px; padding-top:6px; }
+  .window { position:relative; height:720px; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#fff; } .window img, .window svg { position:absolute; inset:0; width:100%; height:100%; } .scene:has(.window) { gap:24px; padding-top:40px; padding-bottom:140px; } .scene:has(.window) .caption { bottom:36px; }
+  .card pre { font-size:29px; line-height:44px; color:var(--dim); } .card .answer { font-size:34px; font-weight:600; margin:20px 0 14px; } .card .plain { display:block; }
+  svg { display:block; width:100%; height:auto; } svg text { font-family:inherit; fill:var(--dim); }
+  .yes { color:var(--good); } .no { color:var(--bad); }
+  #bar { position:absolute; left:0; bottom:0; height:8px; background:var(--accent); }
+</style></head><body><div id="stage"></div><div id="bar"></div>
+<script>
+// Every frame is a pure function of time: seek(t) draws second t, so rendering is repeatable.
+const ease = x => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const put = (parent, tag, attrs = {}, text) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text != null) n.textContent = text; parent.append(n); return n; };
+const svg = (parent, w, h) => put(parent, 'svg', { viewBox: `0 0 ${w} ${h}` });
+let scenes = [], total = 0;
+
+// Each drawing receives add(node, at, parent) for entrances and frame(fn, until) for animations: fn(t) draws second t of the scene.
+const draw = {
+  lead: (s, { add }) => add(el('p', 'lead', s.lead), .5),
+  flow: (s, { add, root }) => { const f = el('div', 'flow'); root.append(f);
+    s.flow.forEach(([b, t], i) => { if (i) add(el('i', '', '→'), .5 + i * .9, f); const d = el('div'); d.append(el('b', '', b), el('span', '', t)); add(d, .6 + i * .9, f); }); },
+  rows: (s, { add, root }) => { const r = el('div', 'rows'); root.append(r);
+    s.rows.forEach(([b, t], i) => { const d = el('div'); d.append(el('b', '', b), el('span', '', t)); add(d, .6 + i * 1.1, r); }); },
+  terminal: (s, { add, steps }) => { const t = add(el('div', 'term'), .3); let at = 1;
+    for (const { cmd, lines } of s.terminal) {
+      const c = el('div', 'cmd', cmd); t.append(c); steps.push({ node: c, at, typed: cmd }); at += cmd.length / 32 + .5;
+      for (const line of lines) { const o = el('div', 'out', line || ' '); t.append(o); steps.push({ node: o, at, cut: true }); at += .3; }
+      at += .9; } },
+  contract: ({ contract }, { add, frame }) => { const g = add(el('div', 'sheet'), .4), cells = {}; contract.head.forEach(h => g.append(el('b', '', h))); g.append(el('b', '', ''));
+    contract.rows.forEach((row, r) => { row.forEach((v, c) => { cells[[r, c]] = g.appendChild(el('span', '', v.replace(/^-/, '−'))); }); cells[r] = g.appendChild(el('em', '', '')); });
+    const flags = contract.bad.map(([r, c, why], i) => [cells[[r, c]], cells[r], why, 3 + i * 1.6]);
+    contract.rows.forEach((_, r) => { if (!contract.bad.some(b => b[0] === r)) flags.push([null, cells[r], '✓', 9.6]); });
+    frame(t => flags.forEach(([cell, note, why, at]) => { const on = t >= at; if (cell) cell.className = on ? 'wrong' : ''; note.textContent = on ? why : ' '; note.style.color = cell ? 'var(--bad)' : 'var(--good)'; }), 9.6); },
+  hash: ({ hash }, { add, root, frame }) => { hash.lines.forEach((line, n) => { const card = add(el('div', 'card print'), .5 + n * 3, root); card.append(el('h3', '', n ? 'One digit changed' : 'Original file'));
+      const row = card.appendChild(el('p', 'mono')); [...line].forEach((ch, i) => row.append(el('span', ch === hash.lines[0][i] ? '' : 'wrong', ch)));
+      const print = card.appendChild(el('p', 'mono big-print')), chars = [...hash.hashes[n]].map((ch, i) => { const s = el('span', n && ch !== hash.hashes[0][i] ? 'no' : 'same', ch); print.append(s); return s; });
+      frame(t => { const k = (t - 1.6 - n * 3) * 45; chars.forEach((s, i) => { s.style.visibility = i < k ? '' : 'hidden'; }); }, 3 + n * 3); });
+    add(el('p', 'lead', `${hash.changed} of the 64 characters of its fingerprint changed`), 7); },
+  join: ({ join }, { add, root }) => { const box = el('div', 'join'); root.append(box);
+    const table = (title, rows, at, extra) => { const c = add(el('div', 'card'), at, box); c.append(el('h3', '', title)); rows.forEach(([a, b], i) => { const d = el('div', i && rows[i - 1][0] === a ? 'wrong' : ''); d.append(el('span', '', a), el('b', '', b)); add(d, at + .3 + i * .35, c); }); if (extra) { const d = el('div', 'total'); d.append(el('span', '', 'Total'), el('b', extra[1], extra[0])); add(d, extra[2], c); } return c; };
+    table('Sales', join.sales, .5, [join.totals[0], '', 2]); add(el('i', '', '+'), 2.6, box); table('Weather, Tuesday twice', join.weather, 3); add(el('i', '', '='), 5.4, box); table('Joined', join.joined, 5.8, [`${join.totals[1]} ✕`, 'no', 7.8]);
+    add(el('p', 'lead', 'The course code refuses this join: each sale may match one weather row at most.'), 10); },
+  live: ({ live }, { add, frame }) => { const w = add(el('div', 'window'), .3), imgs = live.shots.map(src => { const i = w.appendChild(el('img')); i.src = src; return i; }), g = svg(w, 1660, 720), T = [5.5, 11], ring = put(g, 'circle', { fill: 'none', stroke: '#0f172a', 'stroke-width': 5 }), hand = put(g, 'path', { d: 'M0 0 L0 28 L7 21 L12 33 L18 30 L13 20 L23 20 Z', fill: '#0f172a', stroke: '#fff', 'stroke-width': 3 });
+    const stops = [[1000, 560], ...live.clicks];
+    frame(t => { imgs.forEach((im, i) => { im.style.opacity = i ? Math.min(1, Math.max(0, (t - T[i - 1] - .25) / .35)) : 1; });
+      const k = t < T[0] ? 0 : 1, a = stops[k], b = stops[k + 1], m = ease((t - T[k] + 1.5) / 1.3), x = a[0] + (b[0] - a[0]) * m, y = a[1] + (b[1] - a[1]) * m; hand.setAttribute('transform', `translate(${x} ${y})`);
+      const hit = T.findLast(c => t >= c) ?? -9, q = (t - hit) / .5, c = live.clicks[T.indexOf(hit)] ?? [0, 0]; ring.setAttribute('cx', c[0]); ring.setAttribute('cy', c[1]); ring.setAttribute('r', 8 + Math.min(1, q) * 34); ring.setAttribute('opacity', Math.max(0, 1 - q)); }, 11.6); },
+  api: ({ api }, { add, root, frame }) => { const cols = el('div', 'cols'); root.append(cols);
+    ['Measurements in grams and millimetres', 'Same penguin, weight typed in kilograms'].forEach((name, n) => { const t0 = n ? 7.5 : .5, card = add(el('div', 'card'), t0, cols); card.append(el('h3', '', n ? '✕ Refused' : '✓ Answered'), el('small', '', name));
+      const body = card.appendChild(el('pre', 'mono')); body.append('POST /predict\n'); api.request.forEach(([k, v]) => { const bad = n && k === api.wrong[0]; body.append(`  ${k}: `, el('span', bad ? 'wrong' : 'same', String(bad ? api.wrong[1] : v)), '\n'); });
+      if (n) { const e = el('p', 'answer no', `422: ${api.error}`); add(e, 10, card); return; }
+      add(el('p', 'answer yes', `200: it is a ${api.species}`), 2.8, card); const g = svg(add(el('div', 'plain'), 3.6, card), 760, 150);
+      api.probabilities.forEach(([k, v], i) => { put(g, 'text', { x: 0, y: i * 50 + 33, 'font-size': 28 }, k); put(g, 'rect', { x: 170, y: i * 50 + 10, width: 440, height: 30, rx: 5, fill: '#1a2540' }); const b = put(g, 'rect', { x: 170, y: i * 50 + 10, height: 30, rx: 5, fill: '#38bdf8' }); put(g, 'text', { x: 630, y: i * 50 + 33, 'font-size': 28, style: 'fill:var(--text)' }, `${(v * 100).toFixed(1)}%`); frame(t => b.setAttribute('width', 440 * v * ease((t - 4) / 1.2)), 5.2); }); }); },
+};
+
+function build(data) {
+  let start = 0;
+  scenes = data.map(s => {
+    const root = el('section', 'scene'), steps = [];
+    const add = (node, at, parent = root) => { parent.append(node); steps.push({ node, at }); return node; };
+    const frame = (draw, at) => steps.push({ at, frame: draw });
+    add(el(s.kind === 'title' ? 'h1' : 'h2', '', s.title), 0);
+    for (const key in draw) if (s[key]) draw[key](s, { add, frame, root, steps });
+    if (s.caption) add(el('p', 'caption', s.caption), .9);
+    document.getElementById('stage').append(root);
+    const scene = { root, steps, start, end: start + s.seconds }; start = scene.end; return scene;
+  });
+  total = start; return total;
+}
+function seek(t) {
+  for (const s of scenes) {
+    const local = t - s.start, left = s.end - t, visible = local >= 0 && left > 0;
+    s.root.style.opacity = visible ? Math.min(ease(local / .45), ease(left / .35)) : 0;
+    if (!visible) continue;
+    for (const { node, at, typed, cut, frame } of s.steps) {
+      const p = local - at;
+      if (frame) frame(local);
+      else if (typed) { node.style.visibility = p < 0 ? 'hidden' : ''; node.textContent = p < 0 ? typed : typed.slice(0, Math.ceil(p * 32)) || ' '; }
+      else if (cut) node.style.visibility = p < 0 ? 'hidden' : '';
+      else { node.style.opacity = ease(p / .6); node.style.transform = p < .6 ? `translateY(${(1 - ease(p / .6)) * 26}px)` : ''; }
+    }
+  }
+  document.getElementById('bar').style.width = `${t / total * 100}%`;
+}
+// Problems that would publish a broken video: overflow, clipped text or changes with no time to be read.
+function review() {
+  return scenes.flatMap((s, i) => { seek(s.end - .5);
+    const cap = s.root.querySelector('.caption')?.getBoundingClientRect().top ?? 1080, name = `escena ${i + 1}: `;
+    return [...s.root.children].filter(n => { const r = n.getBoundingClientRect(); return r.top < 20 || r.right > 1900 || (!n.matches('.caption') && r.bottom > cap - 10); }).map(n => name + (n.className || n.tagName))
+      .concat([...s.root.querySelectorAll('*')].filter(n => !n.closest('svg') && n.scrollWidth > n.clientWidth + 1 && n.clientWidth).map(n => name + 'texto cortado: ' + n.textContent.slice(0, 40)))
+      .concat(s.steps.some(x => x.at + (x.typed?.length ?? 0) / 32 + 1.5 > s.end - s.start) ? [name + 'dura muy poco'] : []); });
+}
+</script></body></html>

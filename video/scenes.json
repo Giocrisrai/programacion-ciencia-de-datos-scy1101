@@ -1,0 +1,97 @@
+{
+  "scenes": [
+    {
+      "kind": "title",
+      "seconds": 5,
+      "title": "From raw data to a running service",
+      "lead": "Programming for data science: a university course where every step can be checked."
+    },
+    {
+      "seconds": 14,
+      "title": "A contract that catches bad rows",
+      "from": "contract",
+      "caption": "Invented shop data. We planted four mistakes, and the course’s pandera schema found exactly those four."
+    },
+    {
+      "seconds": 13,
+      "title": "Know when a file has changed",
+      "from": "hash",
+      "caption": "SHA-256 fingerprint of a real penguin file. The course keeps one for each data file, so a silent edit is noticed."
+    },
+    {
+      "seconds": 15,
+      "title": "One repeated row can inflate your sales",
+      "from": "join",
+      "caption": "A small example of units sold per day. No error appears unless you ask for the check."
+    },
+    {
+      "seconds": 17,
+      "title": "A dashboard you can really use",
+      "from": "live",
+      "caption": "Recorded from the course’s Streamlit app, in Spanish. Invented shop sales with real 2025 weather from Open-Meteo."
+    },
+    {
+      "seconds": 15,
+      "title": "A model behind an API that checks its input",
+      "from": "api",
+      "caption": "Real answers from the course’s FastAPI service. The model learned from the Palmer Penguins data."
+    },
+    {
+      "seconds": 10,
+      "title": "15 notebooks, one per topic",
+      "rows": [
+        [
+          "Data",
+          "NumPy, pandas, cleaning, fingerprints and contracts"
+        ],
+        [
+          "Models",
+          "Pipelines, honest evaluation, tuning and clustering"
+        ],
+        [
+          "Product",
+          "SQL and web sources, dashboards, Git, APIs and Docker"
+        ],
+        [
+          "Team project",
+          "A template with tests, CI and a Dockerfile, ready to copy"
+        ]
+      ]
+    },
+    {
+      "seconds": 9,
+      "title": "Checked on every change",
+      "terminal": [
+        {
+          "cmd": "uv run pytest | tail -n 1",
+          "expect": " passed"
+        }
+      ],
+      "caption": "GitHub also builds the Docker images and tests the notebooks with Google Colab’s version of pandas."
+    },
+    {
+      "seconds": 9,
+      "title": "Open it your way",
+      "rows": [
+        [
+          "Google Colab",
+          "One click per notebook, with nothing to install"
+        ],
+        [
+          "With uv",
+          "uv sync, then uv run jupyter lab"
+        ],
+        [
+          "With Docker",
+          "docker compose -f docker/compose.yaml up --build"
+        ]
+      ]
+    },
+    {
+      "kind": "title",
+      "seconds": 6,
+      "title": "Try it yourself",
+      "lead": "github.com/Giocrisrai/programacion-ciencia-de-datos-scy1101\nGiocrisrai Godoy, professor at Duoc UC and AI Engineer"
+    }
+  ]
+}
